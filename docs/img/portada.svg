@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Panel de postulaciones</title>
+  <desc id="d">Una postulación avanza por los estados preparada, enviada, respuesta, entrevista y oferta.</desc>
+  <style>
+    .f { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .titulo { font-size: 38px; font-weight: 700; fill: #1c1b19; }
+    .sub { font-size: 17px; fill: #5f5b54; }
+    .pil text { font-size: 14px; font-weight: 600; }
+    .pil rect { stroke-width: 1.5; }
+    .paso { opacity: .35; animation: prende 10s infinite; }
+    .p1 { animation-delay: 0s; } .p2 { animation-delay: 2s; } .p3 { animation-delay: 4s; }
+    .p4 { animation-delay: 6s; } .p5 { animation-delay: 8s; }
+    @keyframes prende { 0%, 100% { opacity: .35; } 4%, 18% { opacity: 1; } 24% { opacity: .35; } }
+    .tarjeta { animation: viaja 10s cubic-bezier(.65,0,.35,1) infinite; }
+    @keyframes viaja {
+      0%, 16% { transform: translateX(0); } 20%, 36% { transform: translateX(170px); }
+      40%, 56% { transform: translateX(340px); } 60%, 76% { transform: translateX(510px); }
+      80%, 96% { transform: translateX(680px); } 100% { transform: translateX(0); }
+    }
+    .linea { stroke-dasharray: 6 6; animation: corre 1.2s linear infinite; }
+    @keyframes corre { to { stroke-dashoffset: -12; } }
+    @media (prefers-reduced-motion: reduce) { .paso, .tarjeta, .linea { animation: none; } .paso { opacity: 1; } }
+  </style>
+  <rect width="900" height="300" rx="18" fill="#f6f5f1"/>
+  <text class="f titulo" x="50" y="70">Panel de postulaciones</text>
+  <text class="f sub" x="50" y="102">Todas tus hojas de vida enviadas en un solo lugar, con seguimiento y sin repetirte.</text>
+
+  <line class="linea" x1="115" y1="215" x2="795" y2="215" stroke="#c9c4ba" stroke-width="2"/>
+
+  <g><rect x="50" y="196" width="130" height="38" rx="19" fill="#f6f5f1"/><rect x="220" y="196" width="130" height="38" rx="19" fill="#f6f5f1"/><rect x="390" y="196" width="130" height="38" rx="19" fill="#f6f5f1"/><rect x="560" y="196" width="130" height="38" rx="19" fill="#f6f5f1"/><rect x="730" y="196" width="130" height="38" rx="19" fill="#f6f5f1"/></g>
+  <g class="f pil">
+    <g class="paso p1"><rect x="50" y="196" width="130" height="38" rx="19" fill="#eceae4" stroke="#3f3c36"/><text x="115" y="220" text-anchor="middle" fill="#3f3c36">Preparada</text></g>
+    <g class="paso p2"><rect x="220" y="196" width="130" height="38" rx="19" fill="#e2ecfa" stroke="#1d4d8f"/><text x="285" y="220" text-anchor="middle" fill="#1d4d8f">Enviada</text></g>
+    <g class="paso p3"><rect x="390" y="196" width="130" height="38" rx="19" fill="#fdf0d8" stroke="#7a4a05"/><text x="455" y="220" text-anchor="middle" fill="#7a4a05">Respuesta</text></g>
+    <g class="paso p4"><rect x="560" y="196" width="130" height="38" rx="19" fill="#dff3e6" stroke="#1b6236"/><text x="625" y="220" text-anchor="middle" fill="#1b6236">Entrevista</text></g>
+    <g class="paso p5"><rect x="730" y="196" width="130" height="38" rx="19" fill="#cdeedd" stroke="#0f5130"/><text x="795" y="220" text-anchor="middle" fill="#0f5130">Oferta</text></g>
+  </g>
+
+  <g class="tarjeta">
+    <rect x="55" y="128" width="120" height="52" rx="10" fill="#ffffff" stroke="#e2ded6"/>
+    <rect x="67" y="141" width="70" height="8" rx="4" fill="#1f5f4a"/>
+    <rect x="67" y="157" width="96" height="7" rx="3.5" fill="#e2ded6"/>
+    <path d="M115 180 l-7 8 h14 z" fill="#ffffff" stroke="#e2ded6"/>
+  </g>
+  <text class="f" x="50" y="275" font-size="13" fill="#5f5b54">Computrabajo · elempleo · Magneto · LinkedIn · Indeed · Get on Board · Torre · correo directo</text>
+</svg>
