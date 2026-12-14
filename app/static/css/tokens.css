@@ -1,0 +1,44 @@
+:root {
+  --fondo: #f6f5f1;
+  --superficie: #ffffff;
+  --tinta: #1c1b19;
+  --tinta-suave: #5f5b54;
+  --linea: #e2ded6;
+  --acento: #1f5f4a;
+  --acento-tinta: #ffffff;
+  --acento-suave: #e3efe9;
+  --acento-hover: #174a39;
+  --velo: rgb(28 27 25 / 0.4);
+  --foco: #2b6fd6;
+  --error: #9b2c2c;
+
+  --e-preparada: #eceae4; --e-preparada-t: #3f3c36;
+  --e-enviada: #e2ecfa; --e-enviada-t: #1d4d8f;
+  --e-vista: #ece6fa; --e-vista-t: #4f3596;
+  --e-respuesta: #fdf0d8; --e-respuesta-t: #7a4a05;
+  --e-entrevista: #dff3e6; --e-entrevista-t: #1b6236;
+  --e-rechazada: #fbe3e3; --e-rechazada-t: #8a2424;
+  --e-oferta: #cdeedd; --e-oferta-t: #0f5130;
+  --e-descartada: #f0efec; --e-descartada-t: #6b675f;
+
+  --letra: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-chica: 0.8125rem;
+  --t-base: 0.9375rem;
+  --t-titulo: 1.375rem;
+  --t-grande: 1.75rem;
+
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+
+  --radio: 10px;
+  --radio-chico: 6px;
+  --radio-pildora: 999px;
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
+  --sombra-dialogo: 0 12px 48px rgb(0 0 0 / 0.18);
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --rapido: 150ms;
+}

@@ -1,0 +1,15 @@
+# Datos personales: nunca se suben
+.env
+datos/
+*.db
+*.docx
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+CLAUDE.md
+CLAUDE.local.md
+.claude/

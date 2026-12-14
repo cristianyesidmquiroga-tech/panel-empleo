@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block estilos %}<link rel="stylesheet" href="{{ url_for('static', filename='css/panel.css') }}">{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <div>
+    <h1>Mis postulaciones</h1>
+    <p class="sub" id="aviso-seguimiento">Cargando…</p>
+  </div>
+  <button type="button" class="boton boton-principal" id="abrir-nueva">Nueva postulación</button>
+</header>
+
+<nav class="estados" aria-label="Filtrar por estado">
+  <button type="button" class="chip" data-estado="" aria-pressed="true">Todas <span data-cuenta="total">0</span></button>
+  {% for estado in estados %}
+  <button type="button" class="chip chip-{{ estado }}" data-estado="{{ estado }}" aria-pressed="false">
+    {{ estado|capitalize }} <span data-cuenta="{{ estado }}">0</span>
+  </button>
+  {% endfor %}
+</nav>
+
+<search class="buscador">
+  <label for="buscar">Buscar empresa, correo o nota</label>
+  <input type="search" id="buscar" autocomplete="off" placeholder="Ej.: Masiv, rrhh@, Bucaramanga">
+</search>
+
+<div class="tabla-caja" tabindex="0" role="region" aria-labelledby="titulo-tabla">
+  <table class="tabla">
+    <caption id="titulo-tabla">Postulaciones, primero las que tienen seguimiento más cercano</caption>
+    <thead>
+      <tr><th scope="col">Empresa</th><th scope="col">Estado</th><th scope="col">Canal</th>
+        <th scope="col">Enviada</th><th scope="col">Seguimiento</th></tr>
+    </thead>
+    <tbody id="filas"></tbody>
+  </table>
+  <p class="vacio" id="vacio" hidden>No hay postulaciones con ese filtro.</p>
+</div>
+
+<template id="plantilla-fila">
+  <tr>
+    <th scope="row"><button type="button" class="enlace-fila"></button><span class="destino"></span></th>
+    <td data-campo="estado"><span class="etiqueta"></span></td>
+    <td data-campo="canal"></td>
+    <td data-campo="fecha_envio"></td>
+    <td data-campo="proximo_seguimiento"></td>
+  </tr>
+</template>
+
+<dialog id="detalle" closedby="any" aria-labelledby="detalle-titulo">
+  <div class="dialogo-cabecera">
+    <h1 id="detalle-titulo"></h1>
+    <button type="button" class="boton" data-cerrar>Cerrar</button>
+  </div>
+  <p class="sub" id="detalle-sub"></p>
+  <p id="detalle-destino"></p>
+  <form id="form-editar" class="rejilla">
+    <label>Estado
+      <select name="estado">{% for estado in estados %}<option value="{{ estado }}">{{ estado|capitalize }}</option>{% endfor %}</select>
+    </label>
+    <label>Próximo seguimiento <input type="date" name="proximo_seguimiento"></label>
+    <label class="ancho">Notas <textarea name="notas" rows="3" maxlength="5000"></textarea></label>
+    <div class="ancho acciones"><button class="boton boton-principal">Guardar cambios</button>
+      <span class="mensaje" role="status" id="mensaje-editar"></span></div>
+  </form>
+  <section aria-labelledby="titulo-eventos">
+    <h2 id="titulo-eventos">Historial</h2>
+    <form id="form-evento" class="evento-nuevo">
+      <label>Qué pasó
+        <select name="tipo">
+          <option value="nota">Nota</option><option value="correo">Correo</option><option value="llamada">Llamada</option>
+          <option value="respuesta">Respuesta</option><option value="entrevista">Entrevista</option>
+          <option value="seguimiento">Seguimiento</option>
+        </select>
+      </label>
+      <label class="crece">Detalle <input name="detalle" required maxlength="5000" placeholder="Ej.: Me escribió la reclutadora por WhatsApp"></label>
+      <button class="boton">Agregar</button>
+    </form>
+    <ol class="eventos" id="detalle-eventos"></ol>
+  </section>
+  <section aria-labelledby="titulo-empresa" id="seccion-empresa">
+    <h2 id="titulo-empresa">De la empresa</h2>
+    <dl class="datos" id="detalle-empresa"></dl>
+  </section>
+</dialog>
+
+<dialog id="nueva" closedby="any" aria-labelledby="nueva-titulo">
+  <div class="dialogo-cabecera">
+    <h1 id="nueva-titulo">Nueva postulación</h1>
+    <button type="button" class="boton" data-cerrar>Cerrar</button>
+  </div>
+  <form id="form-nueva" class="rejilla">
+    <label class="ancho">Empresa <input name="empresa" required maxlength="200" autofocus></label>
+    <label>Canal
+      <select name="canal"><option value="correo">Correo</option><option value="portal">Portal</option>
+        <option value="linkedin">LinkedIn</option><option value="otro">Otro</option></select>
+    </label>
+    <label>Estado
+      <select name="estado">{% for estado in estados %}<option value="{{ estado }}">{{ estado|capitalize }}</option>{% endfor %}</select>
+    </label>
+    <label class="ancho">Correo o enlace <input name="destino" maxlength="500"></label>
+    <label class="ancho">Notas <textarea name="notas" rows="3" maxlength="5000"></textarea></label>
+    <div class="ancho acciones"><button class="boton boton-principal">Crear</button>
+      <span class="mensaje" role="status" id="mensaje-nueva"></span></div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/panel.js') }}"></script>{% endblock %}
