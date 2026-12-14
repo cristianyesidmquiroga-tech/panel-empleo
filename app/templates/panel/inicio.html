@@ -20,7 +20,7 @@
 
 <search class="buscador">
   <label for="buscar">Buscar empresa, correo o nota</label>
-  <input type="search" id="buscar" autocomplete="off" placeholder="Ej.: Masiv, rrhh@, Bucaramanga">
+  <input type="search" id="buscar" autocomplete="off" placeholder="Ej.: Acme, rrhh@, Bogotá">
 </search>
 
 <div class="tabla-caja" tabindex="0" role="region" aria-labelledby="titulo-tabla">
@@ -37,7 +37,7 @@
 
 <template id="plantilla-fila">
   <tr>
-    <th scope="row"><button type="button" class="enlace-fila"></button><span class="destino"></span></th>
+    <th scope="row"><button type="button" class="enlace-fila"></button><span class="cargo"></span><span class="destino"></span></th>
     <td data-campo="estado"><span class="etiqueta"></span></td>
     <td data-campo="canal"></td>
     <td data-campo="fecha_envio"></td>
@@ -57,6 +57,8 @@
       <select name="estado">{% for estado in estados %}<option value="{{ estado }}">{{ estado|capitalize }}</option>{% endfor %}</select>
     </label>
     <label>Próximo seguimiento <input type="date" name="proximo_seguimiento"></label>
+    <label>Cargo <input name="cargo" maxlength="300"></label>
+    <label>Enlace de la oferta <input type="url" name="enlace_oferta" maxlength="500" placeholder="https://"></label>
     <label class="ancho">Notas <textarea name="notas" rows="3" maxlength="5000"></textarea></label>
     <div class="ancho acciones"><button class="boton boton-principal">Guardar cambios</button>
       <span class="mensaje" role="status" id="mensaje-editar"></span></div>
@@ -89,6 +91,8 @@
   </div>
   <form id="form-nueva" class="rejilla">
     <label class="ancho">Empresa <input name="empresa" required maxlength="200" autofocus></label>
+    <label>Cargo <input name="cargo" maxlength="300" placeholder="Ej.: Desarrollador Junior"></label>
+    <label>Enlace de la oferta <input type="url" name="enlace_oferta" maxlength="500" placeholder="https://"></label>
     <label>Canal
       <select name="canal"><option value="correo">Correo</option><option value="portal">Portal</option>
         <option value="linkedin">LinkedIn</option><option value="otro">Otro</option></select>
@@ -98,6 +102,11 @@
     </label>
     <label class="ancho">Correo o enlace <input name="destino" maxlength="500"></label>
     <label class="ancho">Notas <textarea name="notas" rows="3" maxlength="5000"></textarea></label>
+    <div class="ancho aviso-repetida" id="aviso-repetida" hidden>
+      <p id="aviso-titulo"></p>
+      <ul id="aviso-lista"></ul>
+      <button type="button" class="boton" id="crear-igual" hidden>Es otra vacante, crearla igual</button>
+    </div>
     <div class="ancho acciones"><button class="boton boton-principal">Crear</button>
       <span class="mensaje" role="status" id="mensaje-nueva"></span></div>
   </form>

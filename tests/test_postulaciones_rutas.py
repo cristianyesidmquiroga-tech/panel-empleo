@@ -20,7 +20,7 @@ def test_crear_sin_empresa_es_422(cliente):
 
 def test_empresa_repetida_no_se_duplica(cliente, crear):
     crear()
-    crear(empresa="empresa inventada sas", canal="portal")
+    crear(empresa="empresa inventada sas", canal="portal", forzar=True)
     assert {p["empresa"] for p in cliente.get("/api/postulaciones").json} == {"Empresa Inventada SAS"}
 
 
@@ -102,3 +102,10 @@ def test_panel_carga(cliente):
     respuesta = cliente.get("/")
     assert respuesta.status_code == 200
     assert b"<h1" in respuesta.data
+
+
+def test_cerrar_quita_el_seguimiento(cliente, crear):
+    pid = crear()["id"]
+    cliente.patch(f"/api/postulaciones/{pid}", json={"proximo_seguimiento": "2027-01-04"})
+    datos = cliente.patch(f"/api/postulaciones/{pid}", json={"estado": "rechazada"}).json
+    assert datos["proximo_seguimiento"] is None

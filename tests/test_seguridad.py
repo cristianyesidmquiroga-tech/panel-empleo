@@ -1,6 +1,6 @@
 import pytest
 
-import config
+from app import config
 
 
 def test_host_externo_es_403(cliente):

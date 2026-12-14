@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parent.parent
 
 
 def _leer_env():

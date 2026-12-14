@@ -45,6 +45,9 @@ class Postulacion(Base):
     empresa_id: Mapped[int] = mapped_column(ForeignKey("empresas.id"))
     canal: Mapped[str] = mapped_column(String(20))
     destino: Mapped[str | None] = mapped_column(String(500))
+    cargo: Mapped[str | None] = mapped_column(String(300))
+    enlace_oferta: Mapped[str | None] = mapped_column(String(500))
+    gmail_hilo: Mapped[str | None] = mapped_column(String(40), index=True, unique=True)
     estado: Mapped[str] = mapped_column(String(20), default="preparada")
     fecha_envio: Mapped[date | None] = mapped_column(Date)
     proximo_seguimiento: Mapped[date | None] = mapped_column(Date)
@@ -65,5 +68,6 @@ class Evento(Base):
     fecha: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.current_timestamp())
     tipo: Mapped[str] = mapped_column(String(40))
     detalle: Mapped[str] = mapped_column(Text, default="")
+    gmail_hilo: Mapped[str | None] = mapped_column(String(40), index=True)
 
     postulacion: Mapped[Postulacion] = relationship(back_populates="eventos")

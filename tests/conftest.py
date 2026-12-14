@@ -2,8 +2,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 
-import config
-from app import create_app
+from app import config, create_app
 from app.extensiones import Sesion, crear_motor
 
 
@@ -43,7 +42,9 @@ def cliente(app):
 @pytest.fixture
 def crear(cliente):
     def _crear(**datos):
-        cuerpo = {"empresa": "Empresa Inventada SAS", "canal": "correo", "destino": "rrhh@inventada.test", **datos}
+        empresa = datos.get("empresa", "Empresa Inventada SAS")
+        destino = f"rrhh@{empresa.split()[0].lower()}.test"
+        cuerpo = {"empresa": empresa, "canal": "correo", "destino": destino, **datos}
         respuesta = cliente.post("/api/postulaciones", json=cuerpo)
         assert respuesta.status_code == 201, respuesta.json
         return respuesta.json

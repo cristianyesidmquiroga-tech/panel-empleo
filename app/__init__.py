@@ -1,6 +1,6 @@
 from flask import Flask, abort, request
 
-import config
+from app import config
 from app.extensiones import crear_motor, iniciar
 
 HOSTS_LOCALES = {"127.0.0.1", "localhost"}
