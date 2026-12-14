@@ -68,5 +68,6 @@ class Evento(Base):
     fecha: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.current_timestamp())
     tipo: Mapped[str] = mapped_column(String(40))
     detalle: Mapped[str] = mapped_column(Text, default="")
+    gmail_hilo: Mapped[str | None] = mapped_column(String(40), index=True)
 
     postulacion: Mapped[Postulacion] = relationship(back_populates="eventos")
