@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import select
@@ -13,7 +14,7 @@ AVANCE = ("preparada", "enviada", "vista", "respuesta", "entrevista", "oferta")
 
 def importar(ruta):
     cuenta = {"nuevas": 0, "actualizadas": 0, "ya_estaban": 0}
-    for item in json.loads(open(ruta, encoding="utf-8").read()):
+    for item in json.loads(Path(ruta).read_text(encoding="utf-8")):
         cuenta[registrar(item)] += 1
     Sesion.commit()
     return cuenta
