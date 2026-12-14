@@ -13,3 +13,5 @@ __pycache__/
 CLAUDE.md
 CLAUDE.local.md
 .claude/
+.env.*
+!.env.example
