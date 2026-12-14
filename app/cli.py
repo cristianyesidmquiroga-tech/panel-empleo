@@ -2,7 +2,7 @@ import click
 from alembic import command
 from alembic.config import Config
 
-import config
+from app import config
 from app.modulos.importar import correos
 from app.modulos.importar import servicio as importar
 from app.modulos.postulaciones import servicio as postulaciones

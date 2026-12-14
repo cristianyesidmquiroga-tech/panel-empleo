@@ -2,8 +2,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 
-import config
-from app import create_app
+from app import config, create_app
 from app.extensiones import Sesion, crear_motor
 
 

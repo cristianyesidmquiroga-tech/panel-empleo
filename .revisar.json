@@ -1,0 +1,6 @@
+{
+  "ignorar": {
+    "raiz": [".env.example"],
+    "h1": ["app/templates/panel/inicio.html"]
+  }
+}

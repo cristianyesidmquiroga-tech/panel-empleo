@@ -1,6 +1,6 @@
 from alembic import context
 
-import config
+from app import config
 from app.extensiones import Base, crear_motor
 from app.modulos.postulaciones import modelos  # noqa: F401  registra las tablas
 
