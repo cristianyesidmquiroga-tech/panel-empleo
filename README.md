@@ -4,6 +4,8 @@
 
 A local job-application tracker that runs only on your computer (`127.0.0.1`). It keeps each application with its company, role, channel (email, job board, LinkedIn), status, follow-up date and history, and it warns you before you apply twice to the same job.
 
+**Works with any channel:** job boards (Computrabajo, elempleo, Magneto, Indeed, Get on Board, Torre, SENA's public employment agency), LinkedIn, direct email to HR, or anything else. The panel does not log in to those sites or apply for you: you apply wherever you want and record each application here, with its link, to follow up and avoid applying twice.
+
 **Install** (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
@@ -27,6 +29,19 @@ Your data lives in `datos/` and never leaves your computer. MIT license.
 Panel para llevar tus postulaciones de empleo. Corre solo en tu computador (`127.0.0.1`). Cada postulación guarda la empresa, el cargo, el canal (correo, portal o LinkedIn), el estado, la fecha de seguimiento y su historial. Si intentas postularte dos veces a la misma oferta, te avisa.
 
 Estados: preparada, enviada, vista, respuesta, entrevista, rechazada, oferta y descartada.
+
+## Para qué plataformas sirve
+
+Llevas en un solo lugar todo lo que envías, venga de donde venga:
+
+| Canal | Ejemplos |
+|---|---|
+| Portales de empleo | Computrabajo, elempleo, Magneto, Indeed, Get on Board, Torre, Agencia Pública de Empleo del SENA |
+| LinkedIn | Postulaciones con Solicitud sencilla y mensajes a reclutadores |
+| Correo directo | Hojas de vida enviadas a RR. HH. desde Gmail u otro correo |
+| Otro | Ferias, referidos, WhatsApp o lo que uses |
+
+El panel no entra a esas páginas ni se postula por ti: tú te postulas donde quieras y aquí anotas cada envío, con su enlace, para hacerle seguimiento y no repetirte.
 
 ## Instalar
 
