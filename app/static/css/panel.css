@@ -54,6 +54,7 @@
   cursor: pointer;
 }
 .enlace-fila:hover { color: var(--acento); text-decoration: underline; }
+.cargo { display: block; font-size: var(--t-chica); }
 .destino { display: block; color: var(--tinta-suave); font-size: var(--t-chica); overflow-wrap: anywhere; }
 
 .etiqueta {
@@ -135,3 +136,13 @@ dialog h2 { margin-block-end: var(--e-3); }
 .datos dt { color: var(--tinta-suave); font-size: var(--t-chica); font-weight: 600; }
 .datos dd { margin: 0; overflow-wrap: anywhere; }
 .datos a { color: var(--acento); }
+
+.aviso-repetida {
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--radio-chico);
+  background: var(--e-respuesta);
+  color: var(--e-respuesta-t);
+}
+.aviso-repetida p { margin: 0 0 var(--e-2); font-weight: 600; }
+.aviso-repetida ul { margin: 0 0 var(--e-3); padding-inline-start: var(--e-5); }
+.aviso-repetida .boton { color: var(--tinta); }

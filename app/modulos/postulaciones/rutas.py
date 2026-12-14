@@ -29,6 +29,11 @@ def agregar_evento(pid):
     return jsonify(servicio.agregar_evento(pid, _cuerpo())), 201
 
 
+@bp.get("/repetidas")
+def repetidas():
+    return jsonify(servicio.repetidas(request.args))
+
+
 @bp.get("/resumen")
 def resumen():
     return jsonify(servicio.resumen())

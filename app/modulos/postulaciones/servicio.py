@@ -3,12 +3,14 @@ from datetime import date
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app.comun.errores import DatoInvalido, NoExiste
+from app.comun.errores import DatoInvalido, Duplicada, NoExiste
 from app.extensiones import Sesion
+from app.modulos.postulaciones import duplicados
 from app.modulos.postulaciones.modelos import CANALES, ESTADOS, Empresa, Evento, Postulacion
 
 CERRADOS = ("rechazada", "oferta", "descartada")
-EDITABLES = ("estado", "notas", "proximo_seguimiento", "fecha_envio", "destino")
+EDITABLES = ("estado", "notas", "proximo_seguimiento", "fecha_envio", "destino", "cargo", "enlace_oferta")
+TEXTOS = {"notas": 5000, "destino": 500, "cargo": 300, "enlace_oferta": 500}
 TIPOS_EVENTO = ("nota", "correo", "llamada", "entrevista", "respuesta", "seguimiento")
 
 
@@ -19,7 +21,12 @@ def listar(estado=None, texto=None):
     if texto:
         patron = f"%{texto.strip()[:100]}%"
         consulta = consulta.where(
-            or_(Empresa.nombre.ilike(patron), Postulacion.destino.ilike(patron), Postulacion.notas.ilike(patron))
+            or_(
+                Empresa.nombre.ilike(patron),
+                Postulacion.destino.ilike(patron),
+                Postulacion.cargo.ilike(patron),
+                Postulacion.notas.ilike(patron),
+            )
         )
     consulta = consulta.order_by(
         Postulacion.proximo_seguimiento.is_(None),
@@ -41,20 +48,37 @@ def crear(datos):
     canal = datos.get("canal") or "correo"
     if canal not in CANALES:
         raise DatoInvalido("Canal no válido")
+    textos = {campo: _texto(datos.get(campo), maximo) for campo, maximo in TEXTOS.items()}
+    if not datos.get("forzar"):
+        _revisar_repetidas(nombre, textos)
     empresa = obtener_empresa(nombre, pais=_texto(datos.get("pais"), 120))
     postulacion = Postulacion(
         empresa=empresa,
         canal=canal,
-        destino=_texto(datos.get("destino"), 500),
         estado=_estado(datos.get("estado") or "preparada"),
-        notas=_texto(datos.get("notas"), 5000),
+        gmail_hilo=_texto(datos.get("gmail_hilo"), 40),
+        **textos,
     )
-    if postulacion.estado == "enviada":
+    if postulacion.estado != "preparada":
         postulacion.fecha_envio = _fecha(datos.get("fecha_envio")) or date.today()
+    postulacion.proximo_seguimiento = _fecha(datos.get("proximo_seguimiento"))
     Sesion.add(postulacion)
     Sesion.add(Evento(postulacion=postulacion, tipo="estado", detalle=f"Creada como {postulacion.estado}"))
     Sesion.commit()
     return _detalle(postulacion)
+
+
+def repetidas(datos):
+    return duplicados.buscar(datos.get("empresa"), datos.get("cargo"), datos.get("enlace_oferta"), datos.get("destino"))
+
+
+def _revisar_repetidas(nombre, textos):
+    coincidencias = duplicados.buscar(nombre, textos["cargo"], textos["enlace_oferta"], textos["destino"])
+    if not coincidencias:
+        return
+    if coincidencias[0]["motivo"] == "misma_oferta":
+        raise Duplicada("Ya tienes esta misma oferta en el panel", coincidencias)
+    raise Duplicada("Ya tienes postulaciones con esta empresa o este correo", coincidencias)
 
 
 def editar(pid, datos):
@@ -67,13 +91,14 @@ def editar(pid, datos):
         postulacion.estado = _estado(cambios["estado"])
         if postulacion.estado == "enviada" and not postulacion.fecha_envio:
             postulacion.fecha_envio = date.today()
-    if "notas" in cambios:
-        postulacion.notas = _texto(cambios["notas"], 5000)
-    if "destino" in cambios:
-        postulacion.destino = _texto(cambios["destino"], 500)
+    for campo, maximo in TEXTOS.items():
+        if campo in cambios:
+            setattr(postulacion, campo, _texto(cambios[campo], maximo))
     for campo in ("proximo_seguimiento", "fecha_envio"):
         if campo in cambios:
             setattr(postulacion, campo, _fecha(cambios[campo]))
+    if postulacion.estado in CERRADOS and "proximo_seguimiento" not in cambios:
+        postulacion.proximo_seguimiento = None
     if postulacion.estado != anterior:
         Sesion.add(Evento(postulacion=postulacion, tipo="estado", detalle=f"{anterior} → {postulacion.estado}"))
     Sesion.commit()
@@ -110,7 +135,7 @@ def resumen(hoy=None):
 
 
 def obtener_empresa(nombre, **datos):
-    empresa = Sesion.scalar(select(Empresa).where(func.lower(Empresa.nombre) == nombre.lower()))
+    empresa = duplicados.empresa_igual(nombre)
     if not empresa:
         empresa = Empresa(nombre=nombre)
         Sesion.add(empresa)
@@ -157,6 +182,8 @@ def _resumen(p):
         "pais": p.empresa.pais,
         "canal": p.canal,
         "destino": p.destino,
+        "cargo": p.cargo,
+        "enlace_oferta": p.enlace_oferta,
         "estado": p.estado,
         "notas": p.notas,
         "fecha_envio": _iso(p.fecha_envio),

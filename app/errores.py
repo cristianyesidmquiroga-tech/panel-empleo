@@ -1,7 +1,7 @@
 from flask import jsonify
 from werkzeug.exceptions import HTTPException
 
-from app.comun.errores import DatoInvalido, NoExiste
+from app.comun.errores import DatoInvalido, Duplicada, NoExiste
 
 
 def registrar(app):
@@ -12,6 +12,10 @@ def registrar(app):
     @app.errorhandler(DatoInvalido)
     def _invalido(error):
         return jsonify(error=str(error)), 422
+
+    @app.errorhandler(Duplicada)
+    def _duplicada(error):
+        return jsonify(error=str(error), coincidencias=error.coincidencias), 409
 
     @app.errorhandler(HTTPException)
     def _http(error):

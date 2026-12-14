@@ -11,7 +11,7 @@ async function api(ruta, opciones = {}) {
     body: opciones.body && JSON.stringify(opciones.body),
   });
   const datos = await respuesta.json();
-  if (!respuesta.ok) throw new Error(datos.error || "No se pudo guardar");
+  if (!respuesta.ok) throw Object.assign(new Error(datos.error || "No se pudo guardar"), { datos });
   return datos;
 }
 
@@ -52,6 +52,7 @@ async function cargarLista() {
     const boton = $(".enlace-fila", fila);
     boton.textContent = p.empresa;
     $("tr", fila).addEventListener("click", () => abrirDetalle(p.id));
+    $(".cargo", fila).textContent = p.cargo || "";
     $(".destino", fila).textContent = p.destino || "";
     const etiqueta = $(".etiqueta", fila);
     etiqueta.textContent = p.estado;
@@ -70,7 +71,7 @@ async function cargarLista() {
 function pintarDetalle(p) {
   actual = p;
   $("#detalle-titulo").textContent = p.empresa;
-  $("#detalle-sub").textContent = [NOMBRE_CANAL[p.canal], p.pais, p.fecha_envio && `enviada el ${fecha(p.fecha_envio)}`]
+  $("#detalle-sub").textContent = [p.cargo, NOMBRE_CANAL[p.canal], p.pais, p.fecha_envio && `enviada el ${fecha(p.fecha_envio)}`]
     .filter(Boolean).join(" · ");
   const destino = $("#detalle-destino");
   const href = enlaceSeguro(p.destino);
@@ -85,6 +86,8 @@ function pintarDetalle(p) {
   form.estado.value = p.estado;
   form.proximo_seguimiento.value = p.proximo_seguimiento || "";
   form.notas.value = p.notas || "";
+  form.cargo.value = p.cargo || "";
+  form.enlace_oferta.value = p.enlace_oferta || "";
   $("#mensaje-editar").textContent = "";
   $("#detalle-eventos").replaceChildren(...p.eventos.map((e) => {
     const li = document.createElement("li");
@@ -92,13 +95,13 @@ function pintarDetalle(p) {
     li.append(meta, e.detalle);
     return li;
   }));
-  const datos = [["A qué se dedica", p.empresa_info.dedica], ["Portal de empleo", p.empresa_info.portal],
+  const datos = [["Oferta", p.enlace_oferta], ["A qué se dedica", p.empresa_info.dedica], ["Portal de empleo", p.empresa_info.portal],
     ["Nota", p.empresa_info.notas],
     ...p.contactos.map((c) => ["Contacto", [c.nombre, c.cargo].filter(Boolean).join(", "), c.perfil])];
   const dl = $("#detalle-empresa");
   dl.replaceChildren(...datos.filter(([, v]) => v).flatMap(([nombre, valor, perfil]) => {
     const dd = document.createElement("dd");
-    const href = enlaceSeguro(perfil || (nombre === "Portal de empleo" ? valor : null));
+    const href = enlaceSeguro(perfil || (["Portal de empleo", "Oferta"].includes(nombre) ? valor : null));
     if (href) {
       dd.append(Object.assign(document.createElement("a"), {
         href, textContent: valor, target: "_blank", rel: "noopener noreferrer",
@@ -149,17 +152,57 @@ $("#form-evento").addEventListener("submit", async (e) => {
   if (ok) form.detalle.value = "";
 });
 
-$("#form-nueva").addEventListener("submit", async (e) => {
-  const form = e.currentTarget;
-  const ok = await enviar(e, (datos) => api("/postulaciones", { method: "POST", body: datos }), $("#mensaje-nueva"));
-  if (ok) {
+const MOTIVO = {
+  misma_oferta: "misma oferta",
+  mismo_correo: "mismo correo",
+  misma_empresa: "misma empresa",
+};
+
+function mostrarRepetidas(error) {
+  const coincidencias = error.datos?.coincidencias;
+  if (!coincidencias) return false;
+  $("#aviso-titulo").textContent = error.message;
+  $("#aviso-lista").replaceChildren(...coincidencias.map((c) => {
+    const li = document.createElement("li");
+    const cuando = c.fecha_envio ? ` el ${fecha(c.fecha_envio)}` : "";
+    li.textContent = `${c.empresa}${c.cargo ? ` · ${c.cargo}` : ""}: ${c.estado}${cuando} (${MOTIVO[c.motivo]})`;
+    return li;
+  }));
+  $("#crear-igual").hidden = coincidencias[0].motivo === "misma_oferta";
+  $("#aviso-repetida").hidden = false;
+  return true;
+}
+
+async function crearNueva(forzar) {
+  const form = $("#form-nueva");
+  const mensaje = $("#mensaje-nueva");
+  const datos = { ...Object.fromEntries(new FormData(form)), forzar };
+  mensaje.textContent = "";
+  mensaje.classList.remove("error");
+  try {
+    await api("/postulaciones", { method: "POST", body: datos });
     form.reset();
+    $("#aviso-repetida").hidden = true;
     $("#nueva").close();
+    await Promise.all([cargarLista(), cargarResumen()]);
+  } catch (error) {
+    if (!mostrarRepetidas(error)) {
+      mensaje.textContent = error.message;
+      mensaje.classList.add("error");
+    }
   }
+}
+
+$("#form-nueva").addEventListener("submit", (e) => {
+  e.preventDefault();
+  crearNueva(false);
 });
+$("#crear-igual").addEventListener("click", () => crearNueva(true));
+$("#form-nueva").addEventListener("input", () => { $("#aviso-repetida").hidden = true; });
 
 $("#abrir-nueva").addEventListener("click", () => {
   $("#mensaje-nueva").textContent = "";
+  $("#aviso-repetida").hidden = true;
   $("#nueva").showModal();
 });
 

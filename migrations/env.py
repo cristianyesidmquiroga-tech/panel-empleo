@@ -9,7 +9,7 @@ conexion_dada = context.config.attributes.get("conexion")
 
 
 def _correr(conexion):
-    context.configure(connection=conexion, target_metadata=Base.metadata, render_as_batch=True)
+    context.configure(connection=conexion, target_metadata=Base.metadata, render_as_batch=False)
     with context.begin_transaction():
         context.run_migrations()
 
