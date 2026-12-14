@@ -38,3 +38,36 @@ def test_pruebas_fallan_sin_base_propia(monkeypatch):
     monkeypatch.delenv("TEST_DATABASE_URL", raising=False)
     with pytest.raises(RuntimeError):
         config.url_pruebas()
+
+
+def test_codespace_solo_permite_su_propio_dominio(monkeypatch):
+    from app import hosts_permitidos
+
+    monkeypatch.setenv("CODESPACE_NAME", "demo-abc")
+    monkeypatch.setenv("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN", "app.github.dev")
+    hosts = hosts_permitidos(5077)
+    assert "demo-abc-5077.app.github.dev" in hosts
+    assert "otro-5077.app.github.dev" not in hosts
+
+
+def test_sin_codespace_solo_hosts_locales(monkeypatch):
+    from app import hosts_permitidos
+
+    monkeypatch.delenv("CODESPACE_NAME", raising=False)
+    assert hosts_permitidos(5077) == {"127.0.0.1", "localhost"}
+
+
+def test_codespace_rechaza_otro_origen(app):
+    cliente = app.test_client()
+    app.config["HOSTS"] = {"127.0.0.1", "localhost", "demo-abc-5077.app.github.dev"}
+    try:
+        ok = cliente.get("/api/postulaciones", headers={"Host": "demo-abc-5077.app.github.dev"})
+        malo = cliente.post(
+            "/api/postulaciones",
+            json={"empresa": "X"},
+            headers={"Host": "demo-abc-5077.app.github.dev", "Origin": "https://atacante.app.github.dev"},
+        )
+        assert ok.status_code == 200
+        assert malo.status_code == 403
+    finally:
+        app.config["HOSTS"] = {"127.0.0.1", "localhost"}

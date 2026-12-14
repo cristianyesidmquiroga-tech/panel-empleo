@@ -1,0 +1,10 @@
+{
+  "name": "Panel de postulaciones (demo)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install --quiet uv && scripts/instalar.sh && .venv/bin/flask --app app empleo importar-correos ejemplos/postulaciones.json",
+  "postAttachCommand": "scripts/servidor.sh",
+  "forwardPorts": [5077],
+  "portsAttributes": {
+    "5077": { "label": "Panel", "onAutoForward": "openBrowser" }
+  }
+}
