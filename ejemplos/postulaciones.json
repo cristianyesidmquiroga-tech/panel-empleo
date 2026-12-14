@@ -1,0 +1,7 @@
+[
+  {"gmail_hilo": "ejemplo-1", "empresa": "Acme Software SAS", "cargo": "Desarrollador Junior", "canal": "correo", "destino": "talento@acme.example", "estado": "enviada", "fecha_envio": "2026-12-01", "evento": "Correo enviado con la hoja de vida"},
+  {"gmail_hilo": "ejemplo-2", "empresa": "Acme Software SAS", "cargo": "Desarrollador Junior", "canal": "correo", "destino": "talento@acme.example", "estado": "respuesta", "fecha_envio": "2026-12-01", "fecha_evento": "2026-12-04", "tipo_evento": "respuesta", "evento": "Pidieron una prueba técnica para la próxima semana"},
+  {"gmail_hilo": "ejemplo-3", "empresa": "Datos del Norte", "cargo": "Aprendiz de análisis de datos", "canal": "portal", "destino": "Portal de empleo", "enlace_oferta": "https://empleos.example/oferta/123", "estado": "enviada", "fecha_envio": "2026-12-02", "evento": "El portal confirmó la postulación"},
+  {"gmail_hilo": "ejemplo-4", "empresa": "Nube Remota Inc", "cargo": "Junior Backend (Python)", "canal": "linkedin", "destino": "LinkedIn", "estado": "rechazada", "fecha_envio": "2026-11-28", "fecha_evento": "2026-12-03", "tipo_evento": "respuesta", "evento": "Avisaron que siguieron con otros candidatos"},
+  {"gmail_hilo": "ejemplo-5", "empresa": "Taller Web Ltda", "cargo": "Practicante Frontend", "canal": "correo", "destino": "rrhh@tallerweb.example", "estado": "preparada", "fecha_envio": "2026-12-05", "tipo_evento": "nota", "evento": "Borrador listo para revisar"}
+]
