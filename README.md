@@ -26,6 +26,18 @@ Importar el seguimiento en Word o una lista de empresas en Markdown:
 .venv/bin/flask --app app empleo importar-lista ruta/a/lista.md
 ```
 
+Antes de postularse, revisar si ya hay una postulación parecida (misma oferta, mismo correo o misma empresa):
+
+```bash
+.venv/bin/flask --app app empleo repetidas "Empresa" --cargo "Desarrollador Junior"
+```
+
+Registrar postulaciones encontradas en Gmail (un JSON con `gmail_hilo`; el mismo hilo no se registra dos veces):
+
+```bash
+.venv/bin/flask --app app empleo importar-correos datos/importaciones/archivo.json
+```
+
 ## Pruebas
 
 Corren contra la base de `TEST_DATABASE_URL`, nunca contra la real; cada prueba deshace sus cambios.
