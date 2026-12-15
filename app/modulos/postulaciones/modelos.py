@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String, Text, func
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensiones import Base
@@ -48,6 +48,8 @@ class Postulacion(Base):
     cargo: Mapped[str | None] = mapped_column(String(300))
     enlace_oferta: Mapped[str | None] = mapped_column(String(500))
     gmail_hilo: Mapped[str | None] = mapped_column(String(40), index=True, unique=True)
+    salario: Mapped[int | None] = mapped_column(Integer)
+    ciudad: Mapped[str | None] = mapped_column(String(120))
     estado: Mapped[str] = mapped_column(String(20), default="preparada")
     fecha_envio: Mapped[date | None] = mapped_column(Date)
     proximo_seguimiento: Mapped[date | None] = mapped_column(Date)
@@ -71,3 +73,11 @@ class Evento(Base):
     gmail_hilo: Mapped[str | None] = mapped_column(String(40), index=True)
 
     postulacion: Mapped[Postulacion] = relationship(back_populates="eventos")
+
+
+class Ciudad(Base):
+    __tablename__ = "ciudades"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nombre: Mapped[str] = mapped_column(String(120), unique=True)
+    costo_mensual: Mapped[int | None] = mapped_column(Integer)

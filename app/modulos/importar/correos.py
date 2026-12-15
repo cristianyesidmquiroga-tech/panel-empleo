@@ -70,9 +70,11 @@ def _actualizar(p, item):
         p.canal = item.get("canal", p.canal)
         p.destino = item.get("destino") or p.destino
         p.fecha_envio = date.fromisoformat(item["fecha_envio"])
-    for campo in ("cargo", "enlace_oferta"):
+    for campo in ("cargo", "enlace_oferta", "ciudad"):
         if item.get(campo) and not getattr(p, campo):
             setattr(p, campo, item[campo])
+    if item.get("salario") and p.salario is None:
+        p.salario = servicio.salario_en_pesos(item["salario"])
     if item.get("proximo_seguimiento"):
         p.proximo_seguimiento = date.fromisoformat(item["proximo_seguimiento"])
     elif p.estado in servicio.CERRADOS:

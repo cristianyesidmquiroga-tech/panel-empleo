@@ -6,11 +6,22 @@ from sqlalchemy.orm import selectinload
 from app.comun.errores import DatoInvalido, Duplicada, NoExiste
 from app.extensiones import Sesion
 from app.modulos.postulaciones import duplicados
-from app.modulos.postulaciones.modelos import CANALES, ESTADOS, Empresa, Evento, Postulacion
+from app.modulos.postulaciones.modelos import CANALES, ESTADOS, Ciudad, Empresa, Evento, Postulacion
 
 CERRADOS = ("rechazada", "oferta", "descartada")
-EDITABLES = ("estado", "notas", "proximo_seguimiento", "fecha_envio", "destino", "cargo", "enlace_oferta")
-TEXTOS = {"notas": 5000, "destino": 500, "cargo": 300, "enlace_oferta": 500}
+EDITABLES = (
+    "estado",
+    "notas",
+    "proximo_seguimiento",
+    "fecha_envio",
+    "destino",
+    "cargo",
+    "enlace_oferta",
+    "salario",
+    "ciudad",
+)
+TEXTOS = {"notas": 5000, "destino": 500, "cargo": 300, "enlace_oferta": 500, "ciudad": 120}
+SALARIO_MAXIMO = 100_000_000
 TIPOS_EVENTO = ("nota", "correo", "llamada", "entrevista", "respuesta", "seguimiento")
 
 
@@ -34,7 +45,8 @@ def listar(estado=None, texto=None):
         Postulacion.fecha_envio.desc(),
         Empresa.nombre,
     )
-    return [_resumen(p) for p in Sesion.scalars(consulta)]
+    costos = _costos()
+    return [_resumen(p, costos) for p in Sesion.scalars(consulta)]
 
 
 def ver(pid):
@@ -57,6 +69,7 @@ def crear(datos):
         canal=canal,
         estado=_estado(datos.get("estado") or "preparada"),
         gmail_hilo=_texto(datos.get("gmail_hilo"), 40),
+        salario=salario_en_pesos(datos.get("salario")),
         **textos,
     )
     if postulacion.estado != "preparada":
@@ -94,6 +107,8 @@ def editar(pid, datos):
     for campo, maximo in TEXTOS.items():
         if campo in cambios:
             setattr(postulacion, campo, _texto(cambios[campo], maximo))
+    if "salario" in cambios:
+        postulacion.salario = salario_en_pesos(cambios["salario"])
     for campo in ("proximo_seguimiento", "fecha_envio"):
         if campo in cambios:
             setattr(postulacion, campo, _fecha(cambios[campo]))
@@ -132,6 +147,26 @@ def resumen(hoy=None):
         "seguimientos_hoy": vencidos,
         "hoy": hoy.isoformat(),
     }
+
+
+def listar_ciudades():
+    return [
+        {"nombre": c.nombre, "costo_mensual": c.costo_mensual}
+        for c in Sesion.scalars(select(Ciudad).order_by(Ciudad.nombre))
+    ]
+
+
+def guardar_ciudad(datos):
+    nombre = _texto(datos.get("nombre"), 120)
+    if not nombre:
+        raise DatoInvalido("Escribe el nombre de la ciudad")
+    ciudad = Sesion.scalar(select(Ciudad).where(func.lower(Ciudad.nombre) == nombre.lower()))
+    if not ciudad:
+        ciudad = Ciudad(nombre=nombre)
+        Sesion.add(ciudad)
+    ciudad.costo_mensual = salario_en_pesos(datos.get("costo_mensual"))
+    Sesion.commit()
+    return listar_ciudades()
 
 
 def obtener_empresa(nombre, **datos):
@@ -175,7 +210,25 @@ def _texto(valor, maximo):
     return valor.strip()[:maximo] or None
 
 
-def _resumen(p):
+def salario_en_pesos(valor):
+    if valor in (None, ""):
+        return None
+    if isinstance(valor, bool) or not isinstance(valor, (int, str)):
+        raise DatoInvalido("El salario debe ser un número de pesos")
+    limpio = str(valor).replace(".", "").replace(",", "").replace("$", "").strip()
+    if not limpio.isdigit() or int(limpio) > SALARIO_MAXIMO:
+        raise DatoInvalido("El salario debe ser un número de pesos al mes, sin decimales")
+    return int(limpio)
+
+
+def _costos():
+    return {c.nombre.lower(): c.costo_mensual for c in Sesion.scalars(select(Ciudad))}
+
+
+def _resumen(p, costos=None):
+    costos = _costos() if costos is None else costos
+    costo = costos.get(p.ciudad.lower()) if p.ciudad else None
+    queda = p.salario - costo if p.salario is not None and costo is not None else None
     return {
         "id": p.id,
         "empresa": p.empresa.nombre,
@@ -188,6 +241,10 @@ def _resumen(p):
         "notas": p.notas,
         "fecha_envio": _iso(p.fecha_envio),
         "proximo_seguimiento": _iso(p.proximo_seguimiento),
+        "salario": p.salario,
+        "ciudad": p.ciudad,
+        "costo_ciudad": costo,
+        "le_queda": queda,
     }
 
 

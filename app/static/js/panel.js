@@ -15,6 +15,20 @@ async function api(ruta, opciones = {}) {
   return datos;
 }
 
+const formatoPesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+const pesos = (n) => formatoPesos.format(n);
+
+function pintarQueda(celda, p) {
+  celda.className = "";
+  if (p.le_queda !== null) {
+    celda.textContent = p.le_queda >= 0 ? pesos(p.le_queda) : `Faltan ${pesos(-p.le_queda)}`;
+    celda.classList.add(p.le_queda >= 0 ? "alcanza" : "no-alcanza");
+  } else {
+    celda.textContent = p.salario !== null && p.ciudad ? `Falta el costo de ${p.ciudad}` : "—";
+    celda.classList.add("sin-dato");
+  }
+}
+
 function fecha(iso) {
   if (!iso) return "—";
   const [a, m, d] = iso.slice(0, 10).split("-").map(Number);
@@ -57,6 +71,10 @@ async function cargarLista() {
     const etiqueta = $(".etiqueta", fila);
     etiqueta.textContent = p.estado;
     etiqueta.dataset.estado = p.estado;
+    const salario = $('[data-campo="salario"]', fila);
+    salario.textContent = p.salario !== null ? pesos(p.salario) : "—";
+    salario.classList.toggle("sin-dato", p.salario === null);
+    pintarQueda($('[data-campo="le_queda"]', fila), p);
     $('[data-campo="canal"]', fila).textContent = NOMBRE_CANAL[p.canal];
     $('[data-campo="fecha_envio"]', fila).textContent = fecha(p.fecha_envio);
     const seguimiento = $('[data-campo="proximo_seguimiento"]', fila);
@@ -71,7 +89,8 @@ async function cargarLista() {
 function pintarDetalle(p) {
   actual = p;
   $("#detalle-titulo").textContent = p.empresa;
-  $("#detalle-sub").textContent = [p.cargo, NOMBRE_CANAL[p.canal], p.pais, p.fecha_envio && `enviada el ${fecha(p.fecha_envio)}`]
+  $("#detalle-sub").textContent = [p.cargo, p.ciudad, NOMBRE_CANAL[p.canal], p.pais,
+    p.fecha_envio && `enviada el ${fecha(p.fecha_envio)}`]
     .filter(Boolean).join(" · ");
   const destino = $("#detalle-destino");
   const href = enlaceSeguro(p.destino);
@@ -88,6 +107,8 @@ function pintarDetalle(p) {
   form.notas.value = p.notas || "";
   form.cargo.value = p.cargo || "";
   form.enlace_oferta.value = p.enlace_oferta || "";
+  form.salario.value = p.salario ?? "";
+  form.ciudad.value = p.ciudad || "";
   $("#mensaje-editar").textContent = "";
   $("#detalle-eventos").replaceChildren(...p.eventos.map((e) => {
     const li = document.createElement("li");
@@ -206,6 +227,36 @@ $("#abrir-nueva").addEventListener("click", () => {
   $("#nueva").showModal();
 });
 
+async function cargarCiudades() {
+  const ciudades = await api("/ciudades");
+  $("#lista-ciudades").replaceChildren(...ciudades.map((c) => Object.assign(document.createElement("option"), { value: c.nombre })));
+  $("#lista-costos").replaceChildren(...ciudades.map((c) => {
+    const li = document.createElement("li");
+    const costo = c.costo_mensual !== null ? `${pesos(c.costo_mensual)} al mes` : "sin costo";
+    li.append(Object.assign(document.createElement("span"), { textContent: c.nombre }),
+      Object.assign(document.createElement("span"), { textContent: costo }));
+    return li;
+  }));
+}
+
+$("#abrir-ciudades").addEventListener("click", () => {
+  $("#mensaje-ciudad").textContent = "";
+  $("#ciudades").showModal();
+});
+
+$("#form-ciudad").addEventListener("submit", async (e) => {
+  const form = e.currentTarget;
+  const mensaje = $("#mensaje-ciudad");
+  const ok = await enviar(e, async (datos) => {
+    await api("/ciudades", { method: "PUT", body: datos });
+    await cargarCiudades();
+  }, mensaje);
+  if (ok) {
+    mensaje.textContent = `Guardado: ${form.nombre.value}`;
+    form.reset();
+  }
+});
+
 for (const dialogo of document.querySelectorAll("dialog")) {
   $("[data-cerrar]", dialogo).addEventListener("click", () => dialogo.close());
   if (!("closedBy" in HTMLDialogElement.prototype)) cerrarAlTocarFuera(dialogo);
@@ -240,3 +291,4 @@ $("#buscar").addEventListener("input", (e) => {
 
 cargarResumen();
 cargarLista();
+cargarCiudades();
