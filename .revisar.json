@@ -1,6 +1,10 @@
 {
   "ignorar": {
-    "raiz": [".env.example"],
-    "h1": ["app/templates/panel/inicio.html"]
+    "raiz": [
+      { "ruta": ".env.example", "motivo": "plantilla del .env que app/config.py lee desde la raiz del proyecto" }
+    ],
+    "h1": [
+      { "ruta": "app/templates/panel/inicio.html", "motivo": "los dos h1 extra son el titulo de cada dialog modal, que cuenta como ventana aparte (guia de accesibilidad de modern-web-guidance)" }
+    ]
   }
 }
