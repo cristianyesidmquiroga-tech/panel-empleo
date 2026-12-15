@@ -41,6 +41,13 @@
 .tabla tbody tr:hover { background: var(--fondo); }
 .tabla td { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tabla .vencido { color: var(--error); font-weight: 600; }
+.tabla .no-alcanza { color: var(--error); font-weight: 600; }
+.tabla .alcanza { color: var(--acento); font-weight: 600; }
+.tabla .sin-dato { color: var(--tinta-suave); }
+.cabecera-acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.ciudades { list-style: none; margin: 0 0 var(--e-4); padding: 0; display: grid; gap: var(--e-1); }
+.ciudades li { display: flex; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) 0;
+  border-block-end: 1px solid var(--linea); font-variant-numeric: tabular-nums; }
 
 .enlace-fila {
   display: block;
@@ -82,7 +89,7 @@
   .tabla tbody tr {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "titulo titulo" "estado seguimiento" "canal enviada";
+    grid-template-areas: "titulo titulo" "estado seguimiento" "salario queda" "canal enviada";
     align-items: center;
     gap: var(--e-1) var(--e-3);
     padding: var(--e-3) var(--e-4);
@@ -94,6 +101,10 @@
   .tabla td[data-campo="proximo_seguimiento"] { grid-area: seguimiento; }
   .tabla td[data-campo="canal"] { grid-area: canal; }
   .tabla td[data-campo="fecha_envio"] { grid-area: enviada; }
+  .tabla td[data-campo="salario"] { grid-area: salario; }
+  .tabla td[data-campo="le_queda"] { grid-area: queda; }
+  .tabla td[data-campo="salario"]::before { content: "Salario: "; color: var(--tinta-suave); }
+  .tabla td[data-campo="le_queda"]::before { content: "Te queda: "; color: var(--tinta-suave); }
   .tabla td[data-campo="canal"]::before { content: "Canal: "; color: var(--tinta-suave); }
   .tabla td[data-campo="fecha_envio"]::before { content: "Enviada: "; color: var(--tinta-suave); }
   .tabla td[data-campo="proximo_seguimiento"]::before { content: "Seguimiento: "; color: var(--tinta-suave); }

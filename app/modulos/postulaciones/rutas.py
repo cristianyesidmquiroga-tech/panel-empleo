@@ -39,6 +39,16 @@ def resumen():
     return jsonify(servicio.resumen())
 
 
+@bp.get("/ciudades")
+def listar_ciudades():
+    return jsonify(servicio.listar_ciudades())
+
+
+@bp.put("/ciudades")
+def guardar_ciudad():
+    return jsonify(servicio.guardar_ciudad(_cuerpo()))
+
+
 def _cuerpo():
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):

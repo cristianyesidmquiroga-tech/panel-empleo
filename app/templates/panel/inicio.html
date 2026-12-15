@@ -6,7 +6,10 @@
     <h1>Mis postulaciones</h1>
     <p class="sub" id="aviso-seguimiento">Cargando…</p>
   </div>
-  <button type="button" class="boton boton-principal" id="abrir-nueva">Nueva postulación</button>
+  <div class="cabecera-acciones">
+    <button type="button" class="boton" id="abrir-ciudades">Costo por ciudad</button>
+    <button type="button" class="boton boton-principal" id="abrir-nueva">Nueva postulación</button>
+  </div>
 </header>
 
 <nav class="estados" aria-label="Filtrar por estado">
@@ -27,7 +30,8 @@
   <table class="tabla">
     <caption id="titulo-tabla">Postulaciones, primero las que tienen seguimiento más cercano</caption>
     <thead>
-      <tr><th scope="col">Empresa</th><th scope="col">Estado</th><th scope="col">Canal</th>
+      <tr><th scope="col">Empresa</th><th scope="col">Estado</th><th scope="col">Salario</th>
+        <th scope="col">Te queda</th><th scope="col">Canal</th>
         <th scope="col">Enviada</th><th scope="col">Seguimiento</th></tr>
     </thead>
     <tbody id="filas"></tbody>
@@ -39,6 +43,8 @@
   <tr>
     <th scope="row"><button type="button" class="enlace-fila"></button><span class="cargo"></span><span class="destino"></span></th>
     <td data-campo="estado"><span class="etiqueta"></span></td>
+    <td data-campo="salario"></td>
+    <td data-campo="le_queda"></td>
     <td data-campo="canal"></td>
     <td data-campo="fecha_envio"></td>
     <td data-campo="proximo_seguimiento"></td>
@@ -59,6 +65,8 @@
     <label>Próximo seguimiento <input type="date" name="proximo_seguimiento"></label>
     <label>Cargo <input name="cargo" maxlength="300"></label>
     <label>Enlace de la oferta <input type="url" name="enlace_oferta" maxlength="500" placeholder="https://"></label>
+    <label>Salario al mes (pesos) <input name="salario" inputmode="numeric" maxlength="15" placeholder="Ej.: 1750905"></label>
+    <label>Ciudad <input name="ciudad" list="lista-ciudades" maxlength="120" placeholder="Ej.: Medellín o Remoto"></label>
     <label class="ancho">Notas <textarea name="notas" rows="3" maxlength="5000"></textarea></label>
     <div class="ancho acciones"><button class="boton boton-principal">Guardar cambios</button>
       <span class="mensaje" role="status" id="mensaje-editar"></span></div>
@@ -100,6 +108,8 @@
     <label>Estado
       <select name="estado">{% for estado in estados %}<option value="{{ estado }}">{{ estado|capitalize }}</option>{% endfor %}</select>
     </label>
+    <label>Salario al mes (pesos) <input name="salario" inputmode="numeric" maxlength="15" placeholder="Ej.: 1750905"></label>
+    <label>Ciudad <input name="ciudad" list="lista-ciudades" maxlength="120" placeholder="Ej.: Medellín o Remoto"></label>
     <label class="ancho">Correo o enlace <input name="destino" maxlength="500"></label>
     <label class="ancho">Notas <textarea name="notas" rows="3" maxlength="5000"></textarea></label>
     <div class="ancho aviso-repetida" id="aviso-repetida" hidden>
@@ -109,6 +119,24 @@
     </div>
     <div class="ancho acciones"><button class="boton boton-principal">Crear</button>
       <span class="mensaje" role="status" id="mensaje-nueva"></span></div>
+  </form>
+</dialog>
+
+<datalist id="lista-ciudades"></datalist>
+
+<dialog id="ciudades" closedby="any" aria-labelledby="ciudades-titulo">
+  <div class="dialogo-cabecera">
+    <h1 id="ciudades-titulo">Costo de vida por ciudad</h1>
+    <button type="button" class="boton" data-cerrar>Cerrar</button>
+  </div>
+  <p class="sub">Cuánto gastarías al mes viviendo en cada ciudad: arriendo, comida, transporte y servicios.
+    Con eso el panel calcula cuánto te queda de cada salario.</p>
+  <ul class="ciudades" id="lista-costos"></ul>
+  <form id="form-ciudad" class="rejilla">
+    <label>Ciudad <input name="nombre" required list="lista-ciudades" maxlength="120" placeholder="Ej.: Bogotá"></label>
+    <label>Gasto al mes (pesos) <input name="costo_mensual" required inputmode="numeric" maxlength="15" placeholder="Ej.: 1500000"></label>
+    <div class="ancho acciones"><button class="boton boton-principal">Guardar ciudad</button>
+      <span class="mensaje" role="status" id="mensaje-ciudad"></span></div>
   </form>
 </dialog>
 {% endblock %}
