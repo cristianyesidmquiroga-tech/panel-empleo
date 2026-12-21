@@ -1,6 +1,6 @@
 -r base.txt
 pytest==9.2.0
-ruff==0.17.7
+ruff==0.17.8
 pip-audit==2.10.1
 # Transitivas de pip-audit con piso para no resolver versiones con avisos
 certifi==2026.11.20
