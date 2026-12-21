@@ -5,4 +5,4 @@ pip-audit==2.10.1
 # Transitivas de pip-audit con piso para no resolver versiones con avisos
 certifi==2026.11.20
 idna==3.22
-pip>=26.2
+pip>=26.3.1
